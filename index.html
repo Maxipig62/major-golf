@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minor Major / Major Major</title>
+  
+  
+  
+  
+  <style>
+    :root{--bg:#f7f7f1;--ink:#25332d;--muted:#56665a;--line:#d6e0d5;--green:#315f49;--pale:#e9f2e6;--white:#fff;--gold:#fff2cc}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif;font-size:17px}
+    button,input,select{font-family:"DM Sans",sans-serif;font-size:inherit}
+    button{cursor:pointer}
+    button:disabled{opacity:.42;cursor:not-allowed}
+    :focus-visible{outline:3px solid #e48656;outline-offset:3px}
+    .shell{max-width:720px;margin:auto;padding:18px 16px 45px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+    .brand{display:flex;align-items:center;gap:10px;font:800 17px "Manrope",sans-serif;letter-spacing:-.04em}
+    .brand-mark{width:37px;height:37px;border-radius:11px;background:var(--green);color:white;display:grid;place-items:center}
+    .brand-mark svg{width:20px}
+    .header-action{border:1px solid var(--line);background:white;border-radius:12px;padding:10px 13px;font-weight:700;min-height:48px}
+    h1,h2,h3,p{margin-top:0}
+    h1,h2,h3{font-family:"Manrope",sans-serif;letter-spacing:-.045em}
+    h1{font-size:clamp(30px,8vw,44px);line-height:1.12;margin-bottom:8px}
+    h2{font-size:23px;margin-bottom:12px}
+    h3{font-size:18px;margin-bottom:8px}
+    .eyebrow{color:var(--green);font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+    .muted{color:var(--muted);line-height:1.45}
+    .small{font-size:14px}
+    .card{background:white;border:1px solid var(--line);border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 6px 25px rgba(37,51,45,.035)}
+    .notice{background:var(--gold);border:1px solid #ead694;border-radius:14px;padding:13px 15px;line-height:1.4;margin:14px 0}
+    .btn{border:1px solid var(--line);background:white;color:var(--ink);border-radius:13px;min-height:52px;padding:11px 16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;text-decoration:none}
+    .btn.primary{background:var(--green);border-color:var(--green);color:white}
+    .btn.soft{background:var(--pale);border-color:var(--pale);color:var(--green)}
+    .btn.danger{color:#a13027}
+    .btn svg{width:19px;height:19px}
+    .wide{width:100%}
+    .row{display:flex;gap:10px;align-items:center}
+    .row>*{min-width:0}
+    .row .btn{flex:1}
+    .stack{display:grid;gap:10px}
+    label{display:block;font-weight:800;margin-bottom:6px}
+    .buddy-row{display:grid;gap:8px;margin:0 0 18px;}
+    input[type="text"],input[type="date"],input[type="number"]{width:100%;border:2px solid var(--line);border-radius:12px;background:white;min-height:50px;padding:9px 12px;color:var(--ink)}
+    .game-choice{width:100%;display:block;text-align:left;background:white;border:2px solid var(--line);border-radius:17px;padding:17px;margin:10px 0;min-height:84px}
+    .game-choice.selected{border-color:var(--green);background:var(--pale)}
+    .game-choice strong{display:block;font:800 21px "Manrope",sans-serif}
+    .game-choice span{display:block;color:var(--muted);margin-top:3px}
+    .player-option{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-weight:700}
+    .player-option input{width:26px;height:26px;accent-color:var(--green)}
+    .player-option span{flex:1}
+    .player-option .btn{min-height:44px;padding:7px 10px;font-size:14px}
+    .setup-player{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,48%);gap:10px;align-items:end;margin:12px 0}
+    .setup-player label{font-size:15px}
+    .setup-player .name{font-weight:800;align-self:center}
+    .pill{display:inline-block;background:var(--pale);color:var(--green);font-weight:800;border-radius:100px;padding:7px 12px;font-size:14px}
+    .hole-head{background:var(--green);color:white;border-radius:20px;padding:16px 18px;margin-bottom:12px}
+    .hole-head .eyebrow{color:#d5e8d5;margin:0}
+    .hole-head h1{font-size:clamp(37px,10vw,55px);margin:2px 0}
+    .hole-meta{display:flex;gap:9px;flex-wrap:wrap;font-weight:800}
+    .hole-meta span{background:rgba(255,255,255,.17);border-radius:8px;padding:6px 10px}
+    .score-player{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:11px 13px;margin:8px 0;background:white;border:1px solid var(--line);border-radius:17px}
+    .score-player.stroked{border:3px solid #174d30;background:#e5f3df;padding:9px 11px}
+    .stroke-badge{display:inline-block;margin:6px 0 4px;padding:5px 9px;border-radius:7px;background:#174d30;color:#fff;font-size:13px;font-weight:800;letter-spacing:.04em;line-height:1.3}
+    .score-player strong{display:block;font:800 clamp(18px,5vw,23px) "Manrope",sans-serif;overflow-wrap:anywhere}
+    .score-detail{font-size:14px;color:var(--muted);font-weight:700;line-height:1.4}
+    .score-detail b{color:var(--ink)}
+    .score-controls{display:flex;align-items:center;gap:5px}
+    .score-controls button{height:54px;width:49px;padding:0;border:0;border-radius:11px;background:var(--pale);color:var(--green);font-size:30px;font-weight:800;line-height:1}
+    .score-controls .gross{font:800 34px "Manrope",sans-serif;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+    .score-controls .clear{width:35px;background:#f5f1ec;color:#755f52;font-size:20px}
+    .points{background:#f0f5ee;border-radius:14px;padding:12px 14px;margin:10px 0;font-weight:700}
+    .points .row{justify-content:space-between;padding:3px 0}
+    .points strong{color:var(--green)}
+    .leader-row{display:grid;grid-template-columns:33px 1fr auto;gap:8px;align-items:center;padding:7px 9px;border-radius:9px;font-weight:700}
+    .leader-row.leader{background:var(--pale)}
+    .leader-row b{font-size:21px;color:var(--green)}
+    .nav-row{display:flex;gap:9px;margin:15px 0}
+    .nav-row .btn{flex:1;padding:9px 7px;font-size:15px}
+    .screen-switch{min-height:62px;font-size:18px;margin:12px 0 4px;box-shadow:0 5px 14px rgba(37,51,45,.12)}
+    .leaderboard-card{padding:20px 16px}
+    .leaderboard-card .leader-row{grid-template-columns:32px minmax(0,1fr) 70px 58px;min-height:64px;border-bottom:1px solid var(--line);font-size:18px}
+    .leaderboard-card .leader-row b{text-align:center;font-size:24px}.leaderboard-card .leader-head{min-height:36px;font-size:13px;color:var(--muted);text-align:center}.leaderboard-card .leader-head span:nth-child(2){text-align:left}.leaderboard-card .leader-row:last-child{border-bottom:0}
+    .leaderboard-card .leader-row span:nth-child(2){overflow-wrap:anywhere}
+    .score-table{width:100%;border-collapse:collapse;font-size:16px}
+    .score-table th,.score-table td{border-bottom:1px solid var(--line);padding:8px 5px;text-align:left}
+    .score-table th:last-child,.score-table td:last-child{text-align:right;font-weight:800}
+    .score-table tr.total{background:var(--pale);font-weight:800}
+    .course-grid{display:grid;grid-template-columns:40px 1fr 1fr;align-items:center;gap:7px;margin:8px 0}
+    .course-grid input{text-align:center;padding:5px;min-height:46px}
+    .course-grid.header{font-size:14px;font-weight:800;color:var(--muted)}
+    .history-item{display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid var(--line);padding:12px 0}
+    .history-item .btn{min-height:44px;padding:8px 10px}
+    .status{min-height:22px;color:var(--green);font-weight:700;font-size:14px;margin:8px 0}
+    footer{color:var(--muted);font-size:13px;line-height:1.5;margin-top:28px}
+    dialog{border:0;border-radius:19px;padding:22px;width:min(92vw,420px);box-shadow:0 15px 60px #1b302a55}
+    dialog::backdrop{background:#1b302a99}
+    @media(max-width:390px){.shell{padding:13px 10px 35px}.score-player{padding:9px}.score-controls{gap:3px}.score-controls button{width:44px}.score-controls .clear{width:32px}.score-controls .gross{min-width:35px}}
+   .shell{padding-top:8px}header{margin-bottom:8px}.hole-head{padding:8px 12px;margin-bottom:6px}.hole-head h1{font-size:34px}.score-player{min-height:74px}.score-controls .clear{width:44px}.score-controls button{min-height:48px}.nav-row{margin:8px 0}.screen-switch{min-height:48px;margin:4px 0}.status:empty{display:none}footer{margin-top:12px}.handicap-input{min-width:0}.setup-player .name{font-size:21px}.leader-row{font-size:22px}.leader-row b{font-size:26px}.stroke-badge{margin:2px 0;font-size:14px}.score-controls .gross{font-size:36px} @media(max-width:390px){.score-controls .clear{width:40px}.score-player{gap:3px}.score-controls .gross{min-width:35px}} .handicap-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;text-align:center;gap:6px}.handicap-grid strong{overflow-wrap:anywhere}.handicap-grid input{min-width:0;text-align:center}.handicap-grid .name{text-align:left}</style>
+  
+  
+  
+ <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#315f49"></head>
+ <body>
+  <div class="shell">
+   <header id="page-header" class="canva-header">
+    <div class="brand">
+     <span class="brand-mark">⛳</span><span>Minor Major<span style="color:#e79c83"> / </span>Major Major</span>
+    </div>
+    <button id="home-button" class="header-action canva-button" type="button">Home</button>
+   </header>
+   <main id="main-content"></main>
+   <p id="status-message" class="status canva-text" role="status" aria-live="polite"></p>
+   <footer class="canva-footer">Rounds and player names are saved on this device and browser only. Clearing browser data may remove them; they do not sync between phones.</footer>
+  </div>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+   <h2 id="confirm-title">Are you sure?</h2>
+   <p id="confirm-message"></p>
+   <div class="row">
+    <button id="confirm-cancel" class="btn canva-button" type="button">Cancel</button><button id="confirm-yes" class="btn danger canva-button" type="button">Confirm</button>
+   </div>
+  </dialog>
+  <script>
+(() => {
+  const initialHoles=[[4,13],[4,9],[4,3],[4,1],[5,17],[3,5],[5,11],[3,7],[4,15],[4,4],[4,14],[3,18],[5,2],[3,8],[5,16],[4,6],[4,12],[3,10]];
+  const keys={players:'golf10_players_v1',course:'golf10_course_v1',active:'golf10_active_v1',history:'golf10_history_v1',handicaps:'golf10_handicaps_v1'};
+  const buddyDefaults={p0:'Chris White',p1:'David Rees',p2:'Tony Allen',p3:'Malcolm Wrigley'};
+  const defaults=['Chris','David','Tony','Malcolm'].map((name,i)=>({id:'p'+i,name,buddy:buddyDefaults['p'+i]}));
+  const main=document.getElementById('main-content');
+  const status=document.getElementById('status-message');
+  const read=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem(key));return value ?? fallback}catch{return fallback}};
+  const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{status.textContent='Could not save locally. Keep this page open and use Share backup.';return false}};
+  let players=read(keys.players,defaults),course=read(keys.course,initialHoles.map(([par,si])=>({par,si})));
+  let active=read(keys.active,null),history=read(keys.history,[]);
+  if(!Array.isArray(players)||!players.length)players=defaults;
+  for(const p of players){if(buddyDefaults[p.id] && (!p.buddy || !p.buddy.trim()))p.buddy=buddyDefaults[p.id];}
+  write(keys.players,players);
+  if(!Array.isArray(course)||course.length!==18)course=initialHoles.map(([par,si])=>({par,si}));
+  if(!Array.isArray(history))history=[];
+  let savedHandicaps=read(keys.handicaps,Object.fromEntries(defaults.map((p,i)=>[p.id,{name:p.name,value:[10.6,15.9,19.2,22.1][i]}])));
+  if(!savedHandicaps||typeof savedHandicaps!=='object'||Array.isArray(savedHandicaps))savedHandicaps={};
+  // Upgrade rounds saved before separate handicap memory existed.
+  for(const round of [...history].reverse().concat(active?[active]:[])){
+    for(const p of round?.players||[])if(!savedHandicaps[p.id]&&Number.isFinite(Number(p.handicap)))savedHandicaps[p.id]={name:p.name,value:String(p.handicap)};
+  }
+  function savedHandicap(p){const entry=savedHandicaps[p.id];return entry&&entry.name===p.name?entry.value:undefined}
+  function rememberHandicap(id,value){const p=players.find(x=>x.id===id);if(p){savedHandicaps[id]={name:p.name,value};write(keys.handicaps,savedHandicaps)}}
+  let ratings=read('golf10_ratings',{cr:70.1,slope:128,par:71});
+  const calc=v=>Math.round(Number(v)*ratings.slope/113+ratings.cr-ratings.par);
+  let screen='home',hole=0,cardIndex=0,gameType='minor',selected=[],setupDate=localDate(),setupHandicaps={},confirmAction=null;
+  function localDate(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+  function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function icon(){if(window.lucide)lucide.createIcons()}
+  function view(name){screen=name;status.textContent='';render();window.scrollTo({top:0,behavior:'instant'})}
+  function saveActive(){if(active?.finished){const i=history.findIndex(r=>r.id===active.id);if(i>=0)history[i]=active;else history.unshift(active);write(keys.history,history)}return write(keys.active,active)}
+  function archive(){if(active){if(!history.some(r=>r.id===active.id))history.unshift(active);write(keys.history,history);active=null;write(keys.active,null)}}
+  function ask(message,action){confirmAction=action;document.getElementById('confirm-message').textContent=message;document.getElementById('confirm-dialog').showModal()}
+  document.getElementById('confirm-cancel').onclick=()=>document.getElementById('confirm-dialog').close();
+  document.getElementById('confirm-yes').onclick=()=>{document.getElementById('confirm-dialog').close();const action=confirmAction;confirmAction=null;action?.()};
+  document.getElementById('home-button').onclick=()=>view('home');
+  function startSetup(){gameType='minor';selected=players.slice(0,3).map(p=>p.id);setupDate=localDate();setupHandicaps={};overrides={};view('setup')}
+  function formatDate(date){const d=new Date(date+'T12:00:00');return Number.isNaN(d.getTime())?date:d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+  function label(type){return type==='minor'?'Minor Major':'Major Major'}
+  function needed(){return gameType==='minor'?3:4}
+  function strokes(handicap,si){
+    const abs=Math.abs(handicap),base=Math.floor(abs/18),rem=abs%18;
+    return handicap<0?-(base+(si>18-rem?1:0)):base+(si<=rem?1:0);
+  }
+  function holeStrokes(round,player,index){return strokes(player.handicap-Math.min(...round.players.map(p=>p.handicap)),round.holes[index].si)}
+  function pointsFor(scores,type){
+    if(scores.some(v=>v===null))return null;
+    const base=type==='minor'?[4,2,0]:[6,4,2,0];
+    return scores.map(score=>{const ahead=scores.filter(v=>v<score).length;const tied=scores.filter(v=>v===score).length;return base.slice(ahead,ahead+tied).reduce((a,b)=>a+b,0)/tied});
+  }
+  function holePoints(round,index){
+    if(!round.confirmed?.[index])return null;
+    const h=round.holes[index];
+    return pointsFor(round.players.map(p=>{const gross=round.scores[p.id]?.[index];return Number.isInteger(gross)?gross-holeStrokes(round,p,index):null}),round.type);
+  }
+  function totals(round){
+    const out=Object.fromEntries(round.players.map(p=>[p.id,0]));
+    for(let i=0;i<18;i++){const pts=holePoints(round,i);if(pts)round.players.forEach((p,j)=>out[p.id]+=pts[j])}
+    return out;
+  }
+  function rankings(round){
+    const ts=totals(round);
+    return round.players.map(p=>({...p,points:ts[p.id]})).sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name)).map((p,i,arr)=>({...p,position:1+arr.filter(x=>x.points>p.points).length}));
+  }
+  function complete(round){return Array.from({length:18},(_,i)=>holePoints(round,i)!==null).every(Boolean)}
+  function render(){
+    if(screen==='home')renderHome();
+    if(screen==='setup')renderSetup();
+    if(screen==='course')renderCourse();if(screen==='settings')renderSettings();
+    if(screen==='allowances')renderAllowances();
+    if(screen==='hole')renderHole();
+    if(screen==='leaderboard')renderLeaderboard();
+    if(screen==='results')renderResults();
+    if(screen==='card')renderCard();
+    if(screen==='history')renderHistory();
+    icon();
+  }
+  function renderHome(){
+    main.innerHTML=`<section class="canva-section"><p class="eyebrow">Upavon Golf Club · Yellow tees</p><h1 id="page-title">Ready for the round?</h1><p class="muted">One scorer. One phone. Every point accounted for.</p>
+      ${active?`<div class="card canva-card"><h2>${active.finished?'Completed round':'Round in progress'}</h2><p>${esc(label(active.type))} · ${esc(formatDate(active.date))}<br>${active.players.map(p=>esc(p.name)).join(' · ')}</p><button class="btn primary wide canva-button" data-action="resume">${active.finished?'View Results':'Resume Hole '+((active.lastHole??0)+1)}</button></div>`:''}
+      <div class="stack"><button class="btn ${active?'':'primary'} wide canva-button" data-action="new">New Game</button><button class="btn wide canva-button" data-action="history">View Previous Rounds</button><button class="btn wide canva-button" data-action="settings">Settings</button></div>
+      <div class="notice">The hole pars and stroke indices are provisional. Verify every value against the current official Upavon yellow-tee scorecard before your first round.</div></section>`;
+  }
+  function renderSetup(){
+    main.innerHTML=`<section class="canva-section"><p class="eyebrow">New game</p><h1>Set up your round</h1>
+      
+      <button class="game-choice canva-button ${gameType==='minor'?'selected':''}" data-action="type" data-type="minor"><strong>MINOR MAJOR</strong><span>3 players · 6 points per hole</span></button>
+      <button class="game-choice canva-button ${gameType==='major'?'selected':''}" data-action="type" data-type="major"><strong>MAJOR MAJOR</strong><span>4 players · 12 points per hole</span></button>
+      <div class="card canva-card"><label for="game-date">Round date</label><input id="game-date" class="canva-input" type="date" value="${esc(setupDate)}"></div>
+      <div class="card canva-card"><h2>Players <span class="pill">${selected.length} / ${needed()}</span></h2><p class="muted small">Select exactly ${needed()} players. Your player list is reusable.</p>
+      ${players.map(p=>`<div class="player-option"><input class="canva-input" type="checkbox" id="choose-${esc(p.id)}" data-player="${esc(p.id)}" ${selected.includes(p.id)?'checked':''}><label for="choose-${esc(p.id)}" style="margin:0;flex:1">${esc(p.name)}</label><button class="btn canva-button" data-action="rename" data-id="${esc(p.id)}">Rename</button></div>`).join('')}
+      <div class="row" style="margin-top:14px"><input id="new-player-name" class="canva-input" type="text" maxlength="30" placeholder="Add a player" aria-label="New player name"><button class="btn soft canva-button" data-action="add-player">Add</button></div></div>
+      <div class="card canva-card"><h2>Handicaps</h2><a href="https://www.golfshake.com/report/compare/userList.php" target="_blank" rel="noopener">Check Golfshake buddies</a><p class="small">Check current handicaps before starting. Automatic retrieval unavailable.</p><div class="setup-player handicap-grid"><strong>Player</strong><strong>Golfshake Handicap</strong><strong>Strokes Received</strong></div><div id="handicap-inputs">${selected.map(id=>handicapRow(id)).join('')}</div></div>
+      <button class="btn wide canva-button" data-action="course">Check Course Settings</button>
+      <button class="btn primary wide canva-button" style="margin-top:10px" data-action="begin">Start Blank Round</button></section>`;
+  }
+  function handicapRow(id){const p=players.find(x=>x.id===id),v=setupHandicaps[id]??savedHandicap(p)??'';return `<div class="setup-player handicap-grid"><div class="name">${esc(p.name)}</div><input aria-label="${esc(p.name)} Golfshake Handicap" class="handicap-input" data-id="${esc(id)}" type="text" inputmode="decimal" value="${esc(v)}"><strong id="shots-${id}">${v===''?'—':calc(v)}</strong></div>`}
+  function renderSettings(){main.innerHTML=`<section><h1>Settings</h1><button class="btn wide" data-action="course">Course Settings</button><div class="card"><h2>Golfshake player names</h2><p>Saved mappings for future integration. Handicaps currently checked manually.</p>${players.map(p=>`<label class="buddy-row">${esc(p.name)}<input type="text" class="buddy-name" data-id="${esc(p.id)}" value="${esc(p.buddy??(buddyDefaults[p.id]??''))}"></label>`).join('')}<button class="btn primary wide" data-action="save-buddies">Save names</button></div><button class="btn wide" data-action="home">Home</button></section>`}
+  let overrides={};
+  main.addEventListener('focusin',e=>{if(e.target.matches('.handicap-input,.override-input'))e.target.select()});
+  function renderCourse(){
+    main.innerHTML=`<section class="canva-section"><p class="eyebrow">Upavon · Yellow tees</p><h1>Course Settings</h1><div class="notice"><strong>Verify before your first round.</strong> These provisional values may differ from the current official Upavon yellow-tee scorecard. Changes here apply to future rounds; a round keeps its own course snapshot.</div>
+    <div class="card"><label>Course Rating<input id="cr" type="number" step="0.1" value="${ratings.cr}"></label><label>Slope<input id="slope" type="number" value="${ratings.slope}"></label><label>Rating par<input id="rating-par" type="number" value="${ratings.par}"></label></div><div class="card canva-card"><div class="course-grid header"><span>Hole</span><span>Par</span><span>Stroke index</span></div>
+    ${course.map((h,i)=>`<div class="course-grid"><strong>${i+1}</strong><input class="canva-input course-par" aria-label="Hole ${i+1} par" type="number" min="3" max="6" step="1" value="${h.par}" data-index="${i}"><input class="canva-input course-si" aria-label="Hole ${i+1} stroke index" type="number" min="1" max="18" step="1" value="${h.si}" data-index="${i}"></div>`).join('')}</div>
+    <button class="btn primary wide canva-button" data-action="save-course">Save Course Settings</button><button class="btn wide canva-button" style="margin-top:10px" data-action="${active?'resume':'home'}">Back</button></section>`;
+  }
+  function renderAllowances(){
+    if(!active)return view('home');
+    main.innerHTML=`<section class="canva-section"><p class="eyebrow">${esc(label(active.type))} · ${esc(formatDate(active.date))}</p><h1>Strokes Received</h1><p class="muted">Each player receives strokes from their own full Playing Handicap. Each complete 18 gives one stroke on every hole; remaining strokes go to the lowest stroke indices. Decimal remainders give a fractional stroke on the next index. Negative handicaps reduce strokes on the lowest stroke indices by the same rule. Verify the entered Playing Handicaps with the official calculator.</p>
+      <div class="card canva-card">${active.players.map(p=>`<div class="history-item"><strong>${esc(p.name)}</strong><span style="text-align:right">Strokes Received <strong>${p.handicap}</strong><br><span class="pill">${Math.round(active.holes.reduce((sum,_,i)=>sum+holeStrokes(active,p,i),0)*1000000000)/1000000000} total strokes received</span></span></div>`).join('')}</div>
+      <button class="btn primary wide canva-button" data-action="continue-hole">Continue to Hole 1 →</button></section>`;
+  }
+  function renderHole(){
+    if(!active)return view('home');
+    const h=active.holes[hole],pts=holePoints(active,hole);
+    main.innerHTML=`<section class="canva-section"><div class="hole-head canva-banner"><p class="eyebrow">${esc(label(active.type))} · ${esc(formatDate(active.date))}</p><h1>HOLE ${hole+1}</h1><div class="hole-meta"><span>PAR ${h.par}</span><span>STROKE INDEX ${h.si}</span></div></div>
+
+      ${active.players.map((p,j)=>{const gross=active.scores[p.id][hole]??(active.cleared?.[p.id]?.[hole]?null:h.par),received=holeStrokes(active,p,hole);return `<div class="score-player canva-card ${received>0?'stroked':''}"><div><strong>${esc(p.name)}</strong>${received!==0?`<span class="stroke-badge canva-tag">${received<0?"GIVE "+(-received):received} ${Math.abs(received)===1?'SHOT':'SHOTS'}</span>`:''}</div><div class="score-controls"><button class="canva-button" aria-label="Subtract stroke for ${esc(p.name)}" data-action="minus" data-id="${esc(p.id)}">−</button><span class="gross" aria-label="Gross strokes">${gross===null?'—':gross}</span><button class="canva-button" aria-label="Add stroke for ${esc(p.name)}" data-action="plus" data-id="${esc(p.id)}">+</button><button class="clear canva-button" aria-label="Clear score for ${esc(p.name)}" data-action="clear" data-id="${esc(p.id)}">×</button></div></div>`}).join('')}
+      <div class="nav-row"><button class="btn canva-button" data-action="previous" ${hole===0?'disabled':''}>← Previous</button><button class="btn primary canva-button" data-action="next">${hole===17?'End Round':'Next →'}</button></div>
+      <button class="btn soft wide screen-switch canva-button" data-action="leaderboard">Leaderboard <i data-lucide="arrow-right"></i></button>
+      <button class="btn wide canva-button" data-action="results">Results & Scorecards</button><p class="small muted" style="text-align:center">Scores saved automatically on this device</p></section>`;
+  }
+  function renderLeaderboard(){
+    if(!active)return view('home');
+    const rank=rankings(active),leaders=rank.filter(p=>p.position===1),completed=active.holes.filter((_,i)=>holePoints(active,i)!==null).length;
+    const last=holePoints(active,hole),lastById=Object.fromEntries(active.players.map((p,i)=>[p.id,last?.[i]]));
+    main.innerHTML=`<section class="canva-section"><p class="eyebrow">${esc(label(active.type))} · ${esc(formatDate(active.date))}</p><h1>Leaderboard</h1><p class="muted">Round in progress · ${completed} of 18 holes completed · Currently on hole ${hole+1}</p>
+      <div class="notice canva-banner"><strong>${leaders.length>1?'Current leaders':'Current leader'}:</strong> ${leaders.map(p=>esc(p.name)).join(' & ')} · ${leaders[0].points} points${leaders.length>1?' (tied)':''}</div>
+      <div class="card leaderboard-card canva-card"><h2>Competition points</h2><div class="leader-row leader-head"><span>Pos</span><span>Player</span><span>Last Hole<br>(${hole+1})</span><span>Total</span></div>${rank.map(p=>`<div class="leader-row ${p.position===1?'leader':''}"><span>${p.position}${rank.filter(x=>x.position===p.position).length>1?' =':''}.</span><span>${esc(p.name)}</span><b>${lastById[p.id]??'—'}</b><b>${p.points}</b></div>`).join('')}</div>
+      <p class="muted small">Equal points share the same position. Points update when all players have scored a hole.</p>
+      <div class="row" style="margin-top:12px"><button class="btn primary screen-switch canva-button" data-action="back-hole"><i data-lucide="arrow-left"></i> Back to Hole Entry</button><button class="btn soft screen-switch canva-button" data-action="${hole===17?'results':'leader-next'}">${hole===17?'Results →':'Next →'}</button></div></section>`;
+  }
+  function renderResults(){
+    if(!active)return view('home');
+    const ranked=rankings(active),done=complete(active),winners=ranked.filter(p=>p.position===1).map(p=>p.name);
+    main.innerHTML=`<section class="canva-section"><p class="eyebrow">${esc(label(active.type))} · ${esc(formatDate(active.date))}</p><h1>${active.finished?'Final results':'Round so far'}</h1><p class="muted">${active.holes.filter((_,i)=>holePoints(active,i)!==null).length} of 18 holes completed</p>
+    <div class="card canva-card">${ranked.map(p=>`<div class="leader-row ${p.position===1?'leader':''}"><span>${p.position}.</span><span>${esc(p.name)}</span><b>${p.points} pts</b></div>`).join('')}</div>
+    ${done?`<div class="notice"><strong>${winners.length>1?'Joint winners':'Winner'}:</strong> ${winners.map(esc).join(' & ')}</div>`:'<div class="notice">Results are provisional until every player has a gross score on every hole.</div>'}
+    <div class="stack">${active.players.map((p,i)=>`<button class="btn wide canva-button" data-action="card" data-index="${i}">View ${esc(p.name)}’s Scorecard</button>`).join('')}
+    ${!active.finished?`<button class="btn primary wide" data-action="finish">END ROUND</button>`:''}<button class="btn soft wide canva-button" data-action="share-all">Share all via WhatsApp</button><button class="btn wide canva-button" data-action="copy-all">Copy Results</button><button class="btn wide canva-button" data-action="go-hole" data-index="${Math.max(0,active.holes.findIndex((_,i)=>holePoints(active,i)===null))}">Return to Hole Scoring</button></div></section>`;
+  }
+  function renderCard(){
+    if(!active)return view('home');
+    cardIndex=(cardIndex+active.players.length)%active.players.length;
+    const p=active.players[cardIndex],scores=active.scores[p.id],sum=a=>a.every(Number.isInteger)?a.reduce((x,y)=>x+y,0):'—';
+    const front=sum(scores.slice(0,9)),back=sum(scores.slice(9)),gross=sum(scores);
+    const rows=(start,end)=>Array.from({length:end-start},(_,j)=>{const i=start+j;return `<tr><td><button class="btn canva-button" style="min-height:38px;padding:4px 10px" data-action="go-hole" data-index="${i}">${i+1}</button></td><td>${active.holes[i].par}</td><td>${scores[i]===null?'—':scores[i]}</td></tr>`}).join('');
+    main.innerHTML=`<section class="canva-section"><p class="eyebrow">Individual gross scorecard</p><h1>${esc(p.name)}</h1><p class="muted">Upavon · Yellow tees · ${esc(formatDate(active.date))}<br>Strokes Received: <strong>${p.handicap}</strong></p>
+      <div class="card canva-card"><h2>Front nine</h2><table class="score-table canva-table"><thead><tr><th>Hole</th><th>Par</th><th>Gross</th></tr></thead><tbody>${rows(0,9)}<tr class="total"><td colspan="2">Front nine</td><td>${front}</td></tr></tbody></table></div>
+      <div class="card canva-card"><h2>Back nine</h2><table class="score-table canva-table"><thead><tr><th>Hole</th><th>Par</th><th>Gross</th></tr></thead><tbody>${rows(9,18)}<tr class="total"><td colspan="2">Back nine</td><td>${back}</td></tr></tbody></table></div>
+      <div class="card canva-card"><div class="leader-row"><span></span><span>Total gross</span><b>${gross}</b></div><div class="leader-row"><span></span><span>Competition points</span><b>${totals(active)[p.id]}</b></div></div>
+      <div class="nav-row"><button class="btn canva-button" data-action="prev-player">← Previous Player</button><button class="btn canva-button" data-action="next-player">Next Player →</button></div>
+      <div class="stack"><button class="btn primary wide canva-button" data-action="share-card">Share Scorecard</button><button class="btn wide canva-button" data-action="copy-card">Copy Scorecard</button><button class="btn wide canva-button" data-action="results">Back to Results</button></div></section>`;
+  }
+  function renderHistory(){
+    main.innerHTML=`<section class="canva-section"><p class="eyebrow">On this device</p><h1>Previous rounds</h1><div class="card canva-card">${history.length?history.map((r,i)=>`<div class="history-item"><div><strong>${esc(label(r.type))}</strong><br><span class="muted small">${esc(formatDate(r.date))} · ${r.holes.filter((_,j)=>holePoints(r,j)!==null).length}/18 holes</span></div><div class="row"><button class="btn canva-button" data-action="open-history" data-index="${i}">Open</button><button class="btn danger canva-button" aria-label="Delete round ${i+1}" data-action="delete-history" data-index="${i}">×</button></div></div>`).join(''):'<p class="muted">No previous rounds yet.</p>'}</div><button class="btn wide canva-button" data-action="home">Back Home</button></section>`;
+  }
+  function confirmHole(){if(active.players.some(p=>active.cleared?.[p.id]?.[hole]&&active.scores[p.id][hole]===null)){status.textContent='Enter every score before continuing.';return false}active.players.forEach(p=>{active.scores[p.id][hole]??=active.holes[hole].par});active.confirmed[hole]=true;saveActive();return true}
+  function finishRound(){const finish=()=>{active.finished=true;saveActive();view('results')};if(!complete(active))ask('Finish early? Only confirmed holes count.',finish);else finish()}
+  function allText(){let old=cardIndex;let t=leaderboardText();active.players.forEach((p,i)=>{cardIndex=i;t+='\n\n'+scorecardText()});cardIndex=old;return t}
+  function scorecardText(){
+    const p=active.players[cardIndex],s=active.scores[p.id],sum=arr=>arr.every(Number.isInteger)?arr.reduce((a,b)=>a+b,0):'Incomplete';
+    return `${p.name} · Upavon Golf Club · Yellow tees\n${formatDate(active.date)} · ${label(active.type)}\nStrokes Received: ${p.handicap}\n\nFront nine\n${s.slice(0,9).map((v,i)=>`${i+1}: ${v??'—'}`).join('  |  ')}\nFront total: ${sum(s.slice(0,9))}\n\nBack nine\n${s.slice(9).map((v,i)=>`${i+10}: ${v??'—'}`).join('  |  ')}\nBack total: ${sum(s.slice(9))}\n\nTotal gross: ${sum(s)}\nCompetition points: ${totals(active)[p.id]}`;
+  }
+  function leaderboardText(){return `${label(active.type)} · Upavon Golf Club · Yellow tees\n${formatDate(active.date)}\n${rankings(active).map(p=>`${p.position}. ${p.name} — ${p.points} points`).join('\n')}\n${active.finished?'Final results':'Round in progress'}`}
+  async function share(text){if(!navigator.share){status.textContent='Native sharing is unavailable here. Use Copy instead.';return}try{await navigator.share({text})}catch(e){if(e.name!=='AbortError')status.textContent='Sharing was unavailable. Use Copy instead.'}}
+  function copy(text){const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();let ok=false;try{ok=document.execCommand('copy')}catch{}area.remove();status.textContent=ok?'Copied. Paste it into WhatsApp or another app.':'Copy was unavailable on this device.'}
+  function rememberSetup(){const date=document.getElementById('game-date');if(date)setupDate=date.value;document.querySelectorAll('.handicap-input').forEach(el=>setupHandicaps[el.dataset.id]=el.value)}
+  main.addEventListener('input',e=>{if(e.target.matches('.override-input'))overrides[e.target.dataset.id]=e.target.value;if(e.target.id==='game-date')setupDate=e.target.value;if(e.target.classList.contains('handicap-input')){setupHandicaps[e.target.dataset.id]=e.target.value;document.getElementById("shots-"+e.target.dataset.id).textContent=e.target.value.trim()!==""&&Number.isFinite(Number(e.target.value))?calc(e.target.value):"—"}});
+  main.addEventListener('change',e=>{
+    if(e.target.dataset.player){rememberSetup();const id=e.target.dataset.player;if(e.target.checked){if(selected.length>=needed()){e.target.checked=false;status.textContent=`Select exactly ${needed()} players.`;return}selected.push(id)}else selected=selected.filter(x=>x!==id);render()}
+  });
+  main.addEventListener('click',e=>{
+    const b=e.target.closest('[data-action]');if(!b)return;
+    const action=b.dataset.action,id=b.dataset.id,index=Number(b.dataset.index);
+    if(action==='home')view('home');
+    if(action==='settings')view('settings');if(action==='save-buddies'){document.querySelectorAll('.buddy-name').forEach(el=>{players.find(p=>p.id===el.dataset.id).buddy=el.value.trim()});write(keys.players,players);status.textContent='Names saved.'}if(action==='resume'){if(active.finished){view('results');return}hole=active?.lastHole??0;view(active?.awaitingHoleOne?'allowances':'hole')}
+    if(action==='continue-hole'){active.awaitingHoleOne=false;hole=0;active.lastHole=0;saveActive();view('hole')}
+    if(action==='new'){const go=()=>{archive();startSetup()};active?ask('Save the current round to Previous Rounds and start a new blank round?',go):go()}
+    if(action==='history')view('history');
+    if(action==='course'){if(screen==='setup')rememberSetup();view('course')}
+    if(action==='type'){rememberSetup();const previousType=gameType;gameType=b.dataset.type;selected=selected.slice(0,needed());if(gameType==='major'&&previousType!=='major'&&selected.length<needed()){const malcolm=players.find(p=>p.id==='p3' || p.name.toLowerCase()==='malcolm');if(malcolm&&!selected.includes(malcolm.id))selected.push(malcolm.id)}render()}
+    if(action==='rename'){
+      rememberSetup();const p=players.find(x=>x.id===id),input=document.createElement('input');
+      input.type='text';input.maxLength=30;input.value=p.name;input.className='canva-input';input.setAttribute('aria-label','Rename '+p.name);
+      b.parentElement.replaceChild(input,b);input.focus();input.select();
+      const finish=()=>{const name=input.value.trim();if(name&&name!==p.name){if(players.some(other=>other.id!==p.id&&other.name.toLowerCase()===name.toLowerCase())){status.textContent='That player is already in the list.'}else{p.name=name;delete setupHandicaps[p.id]}}write(keys.players,players);render()};
+      input.addEventListener('keydown',ev=>{if(ev.key==='Enter')finish()});input.addEventListener('blur',finish,{once:true});
+    }
+    if(action==='add-player'){
+      rememberSetup();const input=document.getElementById('new-player-name'),name=input.value.trim();
+      if(!name){status.textContent='Enter a player name first.';return}
+      if(players.some(p=>p.name.toLowerCase()===name.toLowerCase())){status.textContent='That player is already in the list.';return}
+      const p={id:'p'+Date.now()+Math.random().toString(36).slice(2,6),name};players.push(p);write(keys.players,players);
+      if(selected.length<needed())selected.push(p.id);render();
+    }
+    if(action==='begin'){
+      rememberSetup();
+      if(selected.length!==needed()){status.textContent=`Select exactly ${needed()} players.`;return}
+      if(!setupDate){status.textContent='Choose a round date.';return}
+      const chosen=selected.map(pid=>{const p=players.find(x=>x.id===pid),raw=setupHandicaps[pid]??savedHandicap(p)??'',hc=Number(raw),shots=calc(hc);return p&&String(raw).trim()!==''&&Number.isFinite(hc)&&hc>=-10&&hc<=54&&Number.isInteger(shots)&&Math.abs(shots)<=72?{id:p.id,name:p.name,index:hc,handicap:shots}:null});
+      if(chosen.some(x=>!x)){status.textContent='Enter a valid Golfshake handicap for every player.';return}
+      chosen.forEach(p=>rememberHandicap(p.id,String(p.index)));
+      active={id:Date.now(),type:gameType,date:setupDate,players:chosen,holes:course.map(h=>({...h})),scores:Object.fromEntries(chosen.map(p=>[p.id,Array(18).fill(null)])),confirmed:Array(18).fill(false),lastHole:0,awaitingHoleOne:false};
+      saveActive();hole=0;view('hole');
+    }
+    if(action==='save-course'){
+      const pars=[...document.querySelectorAll('.course-par')].map(x=>Number(x.value)),sis=[...document.querySelectorAll('.course-si')].map(x=>Number(x.value));
+      if(pars.some(x=>!Number.isInteger(x)||x<3||x>6)||sis.slice().sort((a,b)=>a-b).some((x,i)=>x!==i+1)){status.textContent='Use pars from 3 to 6 and each stroke index from 1 to 18 exactly once.';return}
+      const cr=Number(document.getElementById('cr').value),slope=Number(document.getElementById('slope').value),par=Number(document.getElementById('rating-par').value);if(cr<50||cr>85||slope<55||slope>155||!Number.isInteger(slope)||par<54||par>90||!Number.isInteger(par)){status.textContent='Invalid course ratings';return}ratings={cr,slope,par};write('golf10_ratings',ratings);course=pars.map((par,i)=>({par,si:sis[i]}));write(keys.course,course);status.textContent='Course settings saved for future rounds.';
+    }
+    if(['plus','minus','clear'].includes(action)){
+      active.cleared??={};active.cleared[id]??={};
+      const old=active.scores[id][hole]??(active.cleared[id][hole]?null:active.holes[hole].par);
+      active.cleared[id][hole]=action==='clear';
+      active.scores[id][hole]=action==='clear'?null:action==='plus'?(old===null?1:Math.min(30,old+1)):(old===null?null:old<=1?null:old-1);
+      if(active.confirmed[hole]&&active.scores[id][hole]===null)active.confirmed[hole]=false;
+      saveActive();render();
+    }
+    if(action==='previous'){hole=Math.max(0,hole-1);active.lastHole=hole;saveActive();render()}
+    if(action==='next'){if(!confirmHole())return;if(hole===17){finishRound()}else{hole++;active.lastHole=hole;saveActive();render()}}
+    if(action==='finish')finishRound();if(action==='results')view('results');
+    if(action==='leaderboard'){if(confirmHole())view('leaderboard')}
+    if(action==='back-hole')view('hole');
+    if(action==='leader-next'&&hole<17){if(!confirmHole())return;hole++;active.lastHole=hole;saveActive();view('hole')}
+    if(action==='go-hole'){active.finished=false;history=history.filter(r=>r.id!==active.id);write(keys.history,history);hole=index;active.lastHole=hole;saveActive();view('hole')}
+    if(action==='card'){cardIndex=index;view('card')}
+    if(action==='prev-player'){cardIndex--;render()}
+    if(action==='next-player'){cardIndex++;render()}
+    if(action==='share-card')share(scorecardText());
+    if(action==='copy-card')copy(scorecardText());
+    if(action==='share-all'){window.open('https://wa.me/?text='+encodeURIComponent(allText()),'_blank','noopener')}
+    if(action==='copy-all')copy(allText());
+    if(action==='share-leader')share(leaderboardText());
+    if(action==='copy-leader')copy(leaderboardText());
+    if(action==='open-history'){
+      const go=()=>{const target=history[index];archive();active=target;history=history.filter(r=>r.id!==target.id);write(keys.history,history);saveActive();hole=active.lastHole??0;view('results')};
+      active?ask('Move the current round to Previous Rounds and open this round?',go):go();
+    }
+    if(action==='delete-history')ask('Permanently delete this saved round from this device?',()=>{history.splice(index,1);write(keys.history,history);render()});
+  });
+  render();
+})();
+</script>
+ <script>if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});</script></body>
+</html>
