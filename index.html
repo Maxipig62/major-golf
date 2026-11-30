@@ -284,7 +284,24 @@
   }
   function confirmHole(){if(active.players.some(p=>active.cleared?.[p.id]?.[hole]&&active.scores[p.id][hole]===null)){status.textContent='Enter every score before continuing.';return false}active.players.forEach(p=>{active.scores[p.id][hole]??=active.holes[hole].par});active.confirmed[hole]=true;saveActive();return true}
   function finishRound(){const finish=()=>{active.finished=true;saveActive();view('results')};if(!complete(active))ask('Finish early? Only confirmed holes count.',finish);else finish()}
-  function allText(){let old=cardIndex;let t=leaderboardText();active.players.forEach((p,i)=>{cardIndex=i;t+='\n\n'+scorecardText()});cardIndex=old;return t}
+  function allText(){
+    const ranked=rankings(active), finished=active.finished, full=complete(active);
+    const count=active.holes.filter((_,i)=>holePoints(active,i)!==null).length;
+    const medals=['🥇','🥈','🥉','4️⃣'];
+    const heading=finished?'FINAL LEADERBOARD':'CURRENT LEADERBOARD';
+    const date=new Date(active.date+'T12:00:00');
+    const dateText=Number.isNaN(date.getTime())?active.date:date.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+    const sum=a=>a.every(Number.isInteger)?a.reduce((x,y)=>x+y,0):'—';
+    const nine=a=>a.map(v=>v??'—').join(', ')+' ('+sum(a)+')';
+    const lines=[`🏆 *${label(active.type).toUpperCase()}*`,`Upavon · ${dateText}`];
+    if(!full)lines.push(`${count}/18 holes completed`);
+    lines.push('',`*${heading}*`,...ranked.map(p=>`${medals[p.position-1]??p.position+'.'} ${p.name} — ${p.points} pts${ranked.filter(q=>q.position===p.position).length>1?' (tied)':''}`));
+    for(const p of active.players){
+      const scores=Array.from({length:18},(_,i)=>active.confirmed?.[i]&&Number.isInteger(active.scores[p.id]?.[i])?active.scores[p.id][i]:null);
+      lines.push('',`⛳ *${p.name} — Gross ${sum(scores)}*`,`Front: ${nine(scores.slice(0,9))}`,`Back: ${nine(scores.slice(9))}`);
+    }
+    return lines.join('\n');
+  }
   function scorecardText(){
     const p=active.players[cardIndex],s=active.scores[p.id],sum=arr=>arr.every(Number.isInteger)?arr.reduce((a,b)=>a+b,0):'Incomplete';
     return `${p.name} · Upavon Golf Club · Yellow tees\n${formatDate(active.date)} · ${label(active.type)}\nStrokes Received: ${p.handicap}\n\nFront nine\n${s.slice(0,9).map((v,i)=>`${i+1}: ${v??'—'}`).join('  |  ')}\nFront total: ${sum(s.slice(0,9))}\n\nBack nine\n${s.slice(9).map((v,i)=>`${i+10}: ${v??'—'}`).join('  |  ')}\nBack total: ${sum(s.slice(9))}\n\nTotal gross: ${sum(s)}\nCompetition points: ${totals(active)[p.id]}`;
