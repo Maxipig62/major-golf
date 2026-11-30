@@ -312,7 +312,7 @@
   function rememberSetup(){const date=document.getElementById('game-date');if(date)setupDate=date.value;document.querySelectorAll('.handicap-input').forEach(el=>setupHandicaps[el.dataset.id]=el.value)}
   main.addEventListener('input',e=>{if(e.target.matches('.override-input'))overrides[e.target.dataset.id]=e.target.value;if(e.target.id==='game-date')setupDate=e.target.value;if(e.target.classList.contains('handicap-input')){setupHandicaps[e.target.dataset.id]=e.target.value;document.getElementById("shots-"+e.target.dataset.id).textContent=e.target.value.trim()!==""&&Number.isFinite(Number(e.target.value))?calc(e.target.value):"—"}});
   main.addEventListener('change',e=>{
-    if(e.target.dataset.player){rememberSetup();const id=e.target.dataset.player;if(e.target.checked){if(selected.length>=needed()){e.target.checked=false;status.textContent=`Select exactly ${needed()} players.`;return}selected.push(id)}else selected=selected.filter(x=>x!==id);render()}
+    if(e.target.dataset.player){rememberSetup();const id=e.target.dataset.player;if(e.target.checked){if(selected.length>=needed()){e.target.checked=false;status.textContent=`Select exactly ${needed()} players.`;return}selected.push(id)}else selected=selected.filter(x=>x!==id);status.textContent='';render()}
   });
   main.addEventListener('click',e=>{
     const b=e.target.closest('[data-action]');if(!b)return;
@@ -323,7 +323,7 @@
     if(action==='new'){const go=()=>{archive();startSetup()};active?ask('Save the current round to Previous Rounds and start a new blank round?',go):go()}
     if(action==='history')view('history');
     if(action==='course'){if(screen==='setup')rememberSetup();view('course')}
-    if(action==='type'){rememberSetup();const previousType=gameType;gameType=b.dataset.type;selected=selected.slice(0,needed());if(gameType==='major'&&previousType!=='major'&&selected.length<needed()){const malcolm=players.find(p=>p.id==='p3' || p.name.toLowerCase()==='malcolm');if(malcolm&&!selected.includes(malcolm.id))selected.push(malcolm.id)}render()}
+    if(action==='type'){rememberSetup();const previousType=gameType;gameType=b.dataset.type;selected=selected.slice(0,needed());if(gameType==='major'&&previousType!=='major'&&selected.length<needed()){const malcolm=players.find(p=>p.id==='p3' || p.name.toLowerCase()==='malcolm');if(malcolm&&!selected.includes(malcolm.id))selected.push(malcolm.id)}status.textContent='';render()}
     if(action==='rename'){
       rememberSetup();const p=players.find(x=>x.id===id),input=document.createElement('input');
       input.type='text';input.maxLength=30;input.value=p.name;input.className='canva-input';input.setAttribute('aria-label','Rename '+p.name);
