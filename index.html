@@ -210,7 +210,7 @@
     main.innerHTML=`<section class="canva-section"><p class="eyebrow">Upavon Golf Club · Yellow tees</p><h1 id="page-title">Ready for the round?</h1>
       ${active?`<div class="card canva-card"><h2>${active.finished?'Completed round':'Round in progress'}</h2><p>${esc(label(active.type))} · ${esc(formatDate(active.date))}<br>${active.players.map(p=>esc(p.name)).join(' · ')}</p><button class="btn primary wide canva-button" data-action="resume">${active.finished?'View Results':'Resume Hole '+((active.lastHole??0)+1)}</button></div>`:''}
       <div class="stack"><button class="btn ${active?'':'primary'} wide canva-button" data-action="new">New Game</button><button class="btn wide canva-button" data-action="history">View Previous Rounds</button><button class="btn wide canva-button" data-action="settings">Settings</button></div>
-      <div class="notice">The hole pars and stroke indices are provisional. Verify every value against the current official Upavon yellow-tee scorecard before your first round.</div><p class="muted small" style="text-align:center">Major Golf · v1.0.11</p></section>`;
+      <div class="notice">The hole pars and stroke indices are provisional. Verify every value against the current official Upavon yellow-tee scorecard before your first round.</div><p class="muted small" style="text-align:center">Major Golf · v1.0.12</p></section>`;
   }
   function renderSetup(){
     main.innerHTML=`<section class="canva-section"><p class="eyebrow">New game</p><h1>Set up your round</h1>
@@ -235,7 +235,7 @@
     const values=selected.map(setupPlayingHandicap),lowest=values.length&&values.every(v=>v!==null)?Math.min(...values):null;
     selected.forEach((id,i)=>{document.getElementById('shots-'+id).textContent=values[i]??'—';document.getElementById('competition-'+id).textContent=lowest===null?'—':values[i]-lowest});
   }
-  function renderSettings(){main.innerHTML=`<section><h1>Settings</h1><button class="btn wide" data-action="course">Course Settings</button><div class="card"><h2>Golfshake player names</h2><p>Saved mappings for future integration. Handicaps currently checked manually.</p>${players.map(p=>`<label class="buddy-row">${esc(p.name)}<input type="text" class="buddy-name" data-id="${esc(p.id)}" value="${esc(p.buddy??(buddyDefaults[p.id]??''))}"></label>`).join('')}<button class="btn primary wide" data-action="save-buddies">Save names</button></div><button class="btn wide" data-action="home">Home</button><p class="muted small" style="text-align:center">Major Golf · v1.0.11</p></section>`}
+  function renderSettings(){main.innerHTML=`<section><h1>Settings</h1><button class="btn wide" data-action="course">Course Settings</button><div class="card"><h2>Golfshake player names</h2><p>Saved mappings for future integration. Handicaps currently checked manually.</p>${players.map(p=>`<label class="buddy-row">${esc(p.name)}<input type="text" class="buddy-name" data-id="${esc(p.id)}" value="${esc(p.buddy??(buddyDefaults[p.id]??''))}"></label>`).join('')}<button class="btn primary wide" data-action="save-buddies">Save names</button></div><button class="btn wide" data-action="home">Home</button><p class="muted small" style="text-align:center">Major Golf · v1.0.12</p></section>`}
   let overrides={};
   main.addEventListener('focusin',e=>{if(e.target.matches('.handicap-input,.override-input'))e.target.select()});
   function renderCourse(){
@@ -252,23 +252,26 @@
   }
   function renderHole(){
     if(!active)return view('home');
-    const h=active.holes[hole],pts=holePoints(active,hole);
+    const h=active.holes[hole],pts=holePoints(active,hole),last=lastConfirmed(active);
     main.innerHTML=`<section class="canva-section"><div class="hole-head canva-banner"><p class="eyebrow">${esc(label(active.type))} · ${esc(formatDate(active.date))}</p><h1>HOLE ${hole+1}</h1><div class="hole-meta"><span>PAR ${h.par}</span><span>STROKE INDEX ${h.si}</span></div></div>
 
       ${active.players.map((p,j)=>{const gross=active.scores[p.id][hole]??(active.cleared?.[p.id]?.[hole]?null:h.par),received=holeStrokes(active,p,hole);return `<div class="score-player canva-card ${received>0?'stroked':''}"><div><strong>${esc(p.name)}</strong>${received!==0?`<span class="stroke-badge canva-tag">${received<0?"GIVE "+(-received):received} ${Math.abs(received)===1?'SHOT':'SHOTS'}</span>`:''}</div><div class="score-controls"><button class="canva-button" aria-label="Subtract stroke for ${esc(p.name)}" data-action="minus" data-id="${esc(p.id)}">−</button><span class="gross" aria-label="Gross strokes">${gross===null?'—':gross}</span><button class="canva-button" aria-label="Add stroke for ${esc(p.name)}" data-action="plus" data-id="${esc(p.id)}">+</button><button class="clear canva-button" aria-label="Clear score for ${esc(p.name)}" data-action="clear" data-id="${esc(p.id)}">×</button></div></div>`}).join('')}
       <div class="nav-row"><button class="btn canva-button" data-action="previous" ${hole===0?'disabled':''}>← Previous</button><button class="btn primary canva-button" data-action="next">${hole===17?'End Round':'Next →'}</button></div>
-      <button class="btn soft wide screen-switch canva-button" data-action="leaderboard">Leaderboard <i data-lucide="arrow-right"></i></button>
+      ${pts===null?`<button class="btn primary wide screen-switch canva-button" data-action="confirm-leaderboard">Confirm Scores &amp; View Leaderboard</button>`:''}
+      <button class="btn soft wide screen-switch canva-button" data-action="leaderboard">${last<0?'Leaderboard (no confirmed holes)':'Leaderboard after Hole '+(last+1)} <i data-lucide="arrow-right"></i></button>${pts===null?`<p class="small muted" style="text-align:center">Hole ${hole+1} scores not yet confirmed</p>`:''}
       <button class="btn wide canva-button" data-action="results">Results & Scorecards</button><p class="small muted" style="text-align:center">Scores saved automatically on this device</p></section>`;
   }
+  function lastConfirmed(round){return round.holes.reduce((last,_,i)=>holePoints(round,i)!==null?i:last,-1)}
+  function confirmedScores(round,id){return round.holes.map((_,i)=>holePoints(round,i)!==null?round.scores[id][i]:null)}
   function renderLeaderboard(){
     if(!active)return view('home');
     const rank=rankings(active),leaders=rank.filter(p=>p.position===1),completed=active.holes.filter((_,i)=>holePoints(active,i)!==null).length;
-    const last=holePoints(active,hole),lastById=Object.fromEntries(active.players.map((p,i)=>[p.id,last?.[i]]));
-    main.innerHTML=`<section class="canva-section"><p class="eyebrow">${esc(label(active.type))} · ${esc(formatDate(active.date))}</p><h1>Leaderboard</h1><p class="muted">Round in progress · ${completed} of 18 holes completed · Currently on hole ${hole+1}</p>
+    const lastIndex=lastConfirmed(active),last=lastIndex<0?null:holePoints(active,lastIndex),lastById=Object.fromEntries(active.players.map((p,i)=>[p.id,last?.[i]]));
+    main.innerHTML=`<section class="canva-section"><p class="eyebrow">${esc(label(active.type))} · ${esc(formatDate(active.date))}</p><h1>Leaderboard</h1><p class="muted">${completed?`After ${completed} confirmed hole${completed===1?'':'s'}`:'No confirmed holes yet'} · Currently on hole ${hole+1}</p>
       <div class="notice canva-banner"><strong>${leaders.length>1?'Current leaders':'Current leader'}:</strong> ${leaders.map(p=>esc(p.name)).join(' & ')} · ${leaders[0].points} points${leaders.length>1?' (tied)':''}</div>
-      <div class="card leaderboard-card canva-card"><h2>Competition points</h2><div class="leader-row leader-head"><span>Pos</span><span>Player</span><span>Last Hole<br>(${hole+1})</span><span>Total</span></div>${rank.map(p=>`<div class="leader-row ${p.position===1?'leader':''}"><span>${p.position}${rank.filter(x=>x.position===p.position).length>1?' =':''}.</span><span>${esc(p.name)}</span><b>${lastById[p.id]??'—'}</b><b>${p.points}</b></div>`).join('')}</div>
-      <button class="btn wide" data-action="graph">View Points Graph</button><p class="muted small">Equal points share the same position. Points update when all players have scored a hole.</p>
-      <div class="row" style="margin-top:12px"><button class="btn primary screen-switch canva-button" data-action="back-hole"><i data-lucide="arrow-left"></i> Back to Hole Entry</button><button class="btn soft screen-switch canva-button" data-action="${hole===17?'results':'leader-next'}">${hole===17?'Results →':'Next →'}</button></div></section>`;
+      <div class="card leaderboard-card canva-card"><h2>Competition points</h2><div class="leader-row leader-head"><span>Pos</span><span>Player</span><span>Last Hole<br>(${lastIndex<0?'—':lastIndex+1})</span><span>Total</span></div>${rank.map(p=>`<div class="leader-row ${p.position===1?'leader':''}"><span>${p.position}${rank.filter(x=>x.position===p.position).length>1?' =':''}.</span><span>${esc(p.name)}</span><b>${lastById[p.id]??'—'}</b><b>${p.points}</b></div>`).join('')}</div>
+      <button class="btn wide" data-action="graph">View Points Graph</button><p class="muted small">Equal points share the same position. Only confirmed holes count.</p>
+      <div class="row" style="margin-top:12px"><button class="btn primary screen-switch canva-button" data-action="back-hole"><i data-lucide="arrow-left"></i> Back to Hole Entry</button>${holePoints(active,hole)!==null?`<button class="btn soft screen-switch canva-button" data-action="${hole===17?'results':'leader-next'}">${hole===17?'Results →':'Next →'}</button>`:''}</div></section>`;
   }
   let graphReturn='leaderboard',graphHole=null;
   function graphData(round){
@@ -289,7 +292,19 @@
     let svg='';
     for(let v=0;v<=top;v+=step)svg+=`<line x1="34" y1="${y(v)}" x2="340" y2="${y(v)}" stroke="#d2dbd2"/><text x="28" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#52645a">${v}</text>`;
     for(let h=1;h<=18;h++)svg+=`<text x="${x(h)}" y="235" text-anchor="middle" font-size="9" fill="#52645a">${h}</text>`;
-    active.players.forEach((p,j)=>{let segment=[];const draw=()=>{if(segment.length)svg+=`<polyline points="${segment.join(' ')}" fill="none" stroke="${colors[j]}" stroke-width="2.5" stroke-linejoin="round"/>`;segment=[]};let prev=0;rows.forEach(r=>{if(r.hole!==prev+1)draw();segment.push(`${x(r.hole)},${y(r.values[j])}`);prev=r.hole});draw();rows.forEach(r=>svg+=`<circle cx="${x(r.hole)}" cy="${y(r.values[j])}" r="3" fill="${colors[j]}"/>`)});
+    // Group coincident segments, then draw alternating colour stripes along their exact path.
+    for(let i=1;i<rows.length;i++){
+      const a=rows[i-1],b=rows[i];if(b.hole!==a.hole+1)continue;
+      const groups=new Map();active.players.forEach((p,j)=>{const k=JSON.stringify([a.values[j],b.values[j]]);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(j)});
+      for(const js of groups.values()){
+        const j=js[0],x1=x(a.hole),y1=y(a.values[j]),x2=x(b.hole),y2=y(b.values[j]);
+        const len=Math.hypot(x2-x1,y2-y1),n=js.length,cycles=Math.max(1,Math.round(len/(4*n))),dash=len/(cycles*n);
+        js.forEach((k,m)=>{svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${colors[k]}" stroke-width="2.5" ${n>1?`stroke-dasharray="${dash} ${dash*(n-1)}" stroke-dashoffset="${-m*dash}"`:''}/>`});
+      }
+    }
+    // Split tied markers into coloured sectors so even isolated ties remain visible.
+    rows.forEach(r=>{const groups=new Map();r.values.forEach((v,j)=>{if(!groups.has(v))groups.set(v,[]);groups.get(v).push(j)});for(const [v,js] of groups){const cx=x(r.hole),cy=y(v),rad=3;if(js.length===1){svg+=`<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${colors[js[0]]}"/>`;continue}js.forEach((j,m)=>{const a=2*Math.PI*m/js.length-Math.PI/2,b=2*Math.PI*(m+1)/js.length-Math.PI/2;svg+=`<path d="M ${cx} ${cy} L ${cx+rad*Math.cos(a)} ${cy+rad*Math.sin(a)} A ${rad} ${rad} 0 0 1 ${cx+rad*Math.cos(b)} ${cy+rad*Math.sin(b)} Z" fill="${colors[j]}"/>`})}});
+
     if(selected)svg+=`<line x1="${x(selected.hole)}" x2="${x(selected.hole)}" y1="24" y2="218" stroke="#52645a" stroke-dasharray="3 3"/>`;
     rows.forEach(r=>svg+=`<rect x="${x(r.hole)-9}" y="20" width="18" height="202" fill="transparent" data-action="graph-point" data-index="${r.hole}"/>`);
     main.innerHTML=`<section><p class="eyebrow">${esc(label(active.type))} · ${esc(formatDate(active.date))}</p><h1>Round progress</h1><p class="muted">Cumulative competition points · ${rows.length}/18 holes</p><div class="card" style="padding:10px"><svg viewBox="0 0 352 255" width="100%" role="img" aria-label="Cumulative points by hole">${svg}<text x="187" y="251" text-anchor="middle" font-size="11" fill="#52645a">Hole number</text></svg><p class="muted small">${selected?'After hole '+selected.hole:rows.length?'Tap a hole on the graph to see its points.':'No completed holes yet.'}</p>${active.players.map((p,j)=>`<div class="row" style="justify-content:space-between;margin:8px 0"><span><span style="color:${colors[j]}">●</span> ${esc(p.name)}</span><strong>${fmt(selected?selected.values[j]:sums[j])} pts</strong></div>`).join('')}<label class="muted small">Inspect completed hole <select id="graph-select"><option value="">Latest total</option>${rows.map(r=>`<option value="${r.hole}" ${graphHole===r.hole?'selected':''}>Hole ${r.hole}</option>`).join('')}</select></label></div>${!active.finished?`<button class="btn primary wide" data-action="back-hole">Back to Hole Entry</button>`:''}<button class="btn ${active.finished?'primary':''} wide" style="margin-top:10px" data-action="graph-back">Back to ${graphReturn==='results'?'Results':'Leaderboard'}</button></section>`;
@@ -307,7 +322,7 @@
   function renderCard(){
     if(!active)return view('home');
     cardIndex=(cardIndex+active.players.length)%active.players.length;
-    const p=active.players[cardIndex],scores=active.scores[p.id],sum=a=>a.every(Number.isInteger)?a.reduce((x,y)=>x+y,0):'—';
+    const p=active.players[cardIndex],scores=confirmedScores(active,p.id),sum=a=>a.every(Number.isInteger)?a.reduce((x,y)=>x+y,0):'—';
     const front=sum(scores.slice(0,9)),back=sum(scores.slice(9)),gross=sum(scores);
     const rows=(start,end)=>Array.from({length:end-start},(_,j)=>{const i=start+j;return `<tr><td><button class="btn canva-button" style="min-height:38px;padding:4px 10px" data-action="go-hole" data-index="${i}">${i+1}</button></td><td>${active.holes[i].par}</td><td>${scores[i]===null?'—':scores[i]}</td></tr>`}).join('');
     main.innerHTML=`<section class="canva-section"><p class="eyebrow">Individual gross scorecard</p><h1>${esc(p.name)}</h1><p class="muted">Upavon · Yellow tees · ${esc(formatDate(active.date))}<br>Strokes Received: <strong>${p.handicap}</strong></p>
@@ -341,7 +356,7 @@
     return lines.join('\n');
   }
   function scorecardText(){
-    const p=active.players[cardIndex],s=active.scores[p.id],sum=arr=>arr.every(Number.isInteger)?arr.reduce((a,b)=>a+b,0):'Incomplete';
+    const p=active.players[cardIndex],s=confirmedScores(active,p.id),sum=arr=>arr.every(Number.isInteger)?arr.reduce((a,b)=>a+b,0):'Incomplete';
     return `${p.name} · Upavon Golf Club · Yellow tees\n${formatDate(active.date)} · ${label(active.type)}\nStrokes Received: ${p.handicap}\n\nFront nine\n${s.slice(0,9).map((v,i)=>`${i+1}: ${v??'—'}`).join('  |  ')}\nFront total: ${sum(s.slice(0,9))}\n\nBack nine\n${s.slice(9).map((v,i)=>`${i+10}: ${v??'—'}`).join('  |  ')}\nBack total: ${sum(s.slice(9))}\n\nTotal gross: ${sum(s)}\nCompetition points: ${totals(active)[p.id]}`;
   }
   function leaderboardText(){return `${label(active.type)} · Upavon Golf Club · Yellow tees\n${formatDate(active.date)}\n${rankings(active).map(p=>`${p.position}. ${p.name} — ${p.points} points`).join('\n')}\n${active.finished?'Final results':'Round in progress'}`}
@@ -402,12 +417,13 @@
     if(action==='previous'){hole=Math.max(0,hole-1);active.lastHole=hole;saveActive();render()}
     if(action==='next'){if(!confirmHole())return;if(hole===17){finishRound()}else{hole++;active.lastHole=hole;saveActive();render()}}
     if(action==='finish')finishRound();if(action==='results')view('results');
-    if(action==='leaderboard'){if(confirmHole())view('leaderboard')}
+    if(action==='leaderboard')view('leaderboard');
+    if(action==='confirm-leaderboard'){if(confirmHole())view('leaderboard')}
     if(action==='graph'){graphReturn=screen;graphHole=null;view('graph')}
     if(action==='graph-back')view(graphReturn);
     if(action==='graph-point'){graphHole=index;render()}
     if(action==='back-hole')view('hole');
-    if(action==='leader-next'&&hole<17){if(!confirmHole())return;hole++;active.lastHole=hole;saveActive();view('hole')}
+    if(action==='leader-next'&&hole<17){if(holePoints(active,hole)===null)return;hole++;active.lastHole=hole;saveActive();view('hole')}
     if(action==='go-hole'){active.finished=false;history=history.filter(r=>r.id!==active.id);write(keys.history,history);hole=index;active.lastHole=hole;saveActive();view('hole')}
     if(action==='card'){cardIndex=index;view('card')}
     if(action==='prev-player'){cardIndex--;render()}
